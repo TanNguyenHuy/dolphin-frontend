@@ -77,3 +77,26 @@ test('important date periods persist per account and malformed stored periods ar
     assert.deepEqual(readSettings('user-b', storage).importantDates, []);
     assert.deepEqual(normalizeSettings({ importantDates: 'invalid' }).importantDates, []);
 });
+
+
+test('color mode and sidebar preference migrate safely and persist per account', () => {
+    assert.equal(normalizeSettings({}).colorMode, 'light');
+    assert.equal(normalizeSettings({ colorMode: 'invalid', sidebarCollapsed: 'true' }).sidebarCollapsed, false);
+    assert.equal(normalizeSettings({ colorMode: 'invalid' }).colorMode, 'light');
+    const values = new Map();
+    const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+    const importantDates = [{ title: 'Sinh nhật', startDate: '2026-12-08', endDate: '2026-12-09' }];
+    writeSettings('first', { ...DEFAULT_SETTINGS, colorMode: 'dark', sidebarCollapsed: true, importantDates }, storage);
+    const saved = readSettings('first', storage);
+    assert.equal(saved.colorMode, 'dark');
+    assert.equal(saved.sidebarCollapsed, true);
+    assert.deepEqual(saved.importantDates, importantDates);
+    assert.equal(readSettings('second', storage).colorMode, 'light');
+    for (const theme of THEMES) {
+        const light = appearanceVariables({ theme: theme.value, colorMode: 'light' });
+        const dark = appearanceVariables({ theme: theme.value, colorMode: 'dark' });
+        assert.equal(dark['--accent'], light['--accent']);
+        assert.notEqual(dark['--accent-strong'], light['--accent-strong']);
+        assert.equal(dark['--page-from'], '#0b1520');
+    }
+});

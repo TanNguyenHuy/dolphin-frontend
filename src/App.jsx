@@ -3,7 +3,7 @@ import axios from 'axios';
 import { saveAs } from 'file-saver';
 import { createPortal } from 'react-dom';
 
-import { LayoutDashboard, Users, LogOut, Menu, Plus, Clock, RefreshCw, Settings } from 'lucide-react';
+import { LayoutDashboard, Users, LogOut, Menu, Plus, Clock, RefreshCw, Settings, Sun, Moon, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import Auth from './Auth';
 import ChatBox from './components/ChatBox';
@@ -63,11 +63,13 @@ export default function App() {
         setSavedPreferences(previous => ({ ...previous, [preferenceKey]: saved }));
         return saved;
     };
-    useEffect(() => {
+    useLayoutEffect(() => {
+        document.documentElement.dataset.colorMode = preferences.colorMode;
         document.documentElement.dataset.dolphinMotion = preferences.reduceMotion ? 'reduced' : 'normal';
         const variables = appearanceVariables(preferences);
         Object.entries(variables).forEach(([name, value]) => document.documentElement.style.setProperty(name, value));
         return () => {
+            delete document.documentElement.dataset.colorMode;
             delete document.documentElement.dataset.dolphinMotion;
             Object.keys(variables).forEach(name => document.documentElement.style.removeProperty(name));
         };
@@ -87,6 +89,7 @@ export default function App() {
     const scrollPositions = useRef({});
     const scrollKey = view === 'DETAIL' ? `DETAIL:${currentId}` : view;
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const menuTrigger = useRef(null);
 
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
@@ -125,6 +128,23 @@ export default function App() {
     useLayoutEffect(() => {
         mainRef.current?.scrollTo({ top: scrollPositions.current[scrollKey] || 0, behavior: 'instant' });
     }, [scrollKey]);
+
+    const changeAppearance = changes => {
+        try { savePreferences({ ...preferences, ...changes }); }
+        catch { showToast('Không thể lưu giao diện. Kiểm tra quyền lưu dữ liệu của trình duyệt.', 'error'); }
+    };
+
+    useEffect(() => {
+        if (!isSidebarOpen) return;
+        const closeMenu = event => {
+            if (event.key === 'Escape') {
+                setIsSidebarOpen(false);
+                menuTrigger.current?.focus();
+            }
+        };
+        window.addEventListener('keydown', closeMenu);
+        return () => window.removeEventListener('keydown', closeMenu);
+    }, [isSidebarOpen]);
 
     const handleNavigate = (newView) => {
         detailRequest.current++;
@@ -415,7 +435,7 @@ export default function App() {
     return (
         <AppearanceContext.Provider value={preferences}>
         <MotionProvider reduced={preferences.reduceMotion}>
-        <div data-dolphin-theme={preferences.theme} data-layout={preferences.layout} data-density={preferences.density} data-lunar={preferences.showLunar} className="dolphin-app flex h-screen w-full bg-[#f4f7fa] overflow-hidden font-sans text-[#1D1D1F] selection:bg-[#26D0CE]/30 relative">
+        <div data-sidebar-collapsed={preferences.sidebarCollapsed} data-dolphin-theme={preferences.theme} data-layout={preferences.layout} data-density={preferences.density} data-lunar={preferences.showLunar} className="dolphin-app flex h-screen w-full bg-[#f4f7fa] overflow-hidden font-sans text-[#1D1D1F] selection:bg-[#26D0CE]/30 relative">
             <Toast toast={toast} />
             <BlockModal blockModal={blockModal} />
 
@@ -423,13 +443,13 @@ export default function App() {
                 <div className="absolute w-[200vw] h-[200vw] sm:w-[150vw] sm:h-[150vw] bg-white/20 rounded-[43%] animate-[spin_45s_linear_infinite] -bottom-[180vw] sm:-bottom-[130vw] left-1/2 -translate-x-1/2"></div>
             </div>
 
-            <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-[10px_0_30px_rgba(0,0,0,0.03)] transform transition-transform duration-300 ease-in-out md:translate-x-0 flex flex-col ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:static md:flex-shrink-0`}>
-                <div className="h-20 flex items-center px-6 border-b border-gray-100 shrink-0">
+            <aside id="app-sidebar" aria-label="Điều hướng chính" className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-[10px_0_30px_rgba(0,0,0,0.03)] transform transition-transform duration-300 ease-in-out md:translate-x-0 flex flex-col ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:static md:flex-shrink-0`}>
+                <div className="sidebar-brand h-20 flex items-center px-6 border-b border-gray-100 shrink-0">
                     <div className="flex items-center gap-3 min-w-0 w-full">
                         <div className="w-10 h-10 rounded-[12px] flex items-center justify-center shadow-sm bg-white overflow-hidden shrink-0 border border-gray-100">
                             <img src="/logo.png" alt="Logo" className="w-full h-full object-contain p-1" onError={(e) => { e.target.style.display='none'; }} />
                         </div>
-                        <div className="min-w-0">
+                        <div className="sidebar-brand-text min-w-0">
                             <h2 title={preferences.storeName} className="font-black text-[16px] text-gray-800 leading-tight truncate">{preferences.storeName}</h2>
                             <p className="text-[11px] font-bold text-gray-500 truncate">Chào, {authUser?.name || 'bạn'}</p>
                             {preferences.contactPhone && <p className="text-[11px] text-gray-500 truncate" title={preferences.contactPhone}>{preferences.contactPhone}</p>}
@@ -437,11 +457,11 @@ export default function App() {
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto custom-scrollbar py-6 px-4 space-y-8">
+                <div className="sidebar-navigation flex-1 overflow-y-auto custom-scrollbar py-6 px-4 space-y-8">
                     {canEdit && (
                         <div className="mb-2">
                             <button
-                                onClick={handleCreateAutoSession} disabled={isProcessingCreate}
+                                onClick={handleCreateAutoSession} aria-label="Tạo thống kê" title="Tạo thống kê" disabled={isProcessingCreate}
                                 className="w-full bg-[#26D0CE] hover:bg-[#1DB2A0] text-white px-4 py-3.5 rounded-[16px] font-bold text-[14px] tracking-wide shadow-[0_8px_20px_rgba(38,208,206,0.25)] hover:shadow-[0_10px_25px_rgba(38,208,206,0.35)] active:scale-95 transition-all flex items-center justify-center gap-2"
                             >
                                 {isProcessingCreate ? <RefreshCw size={18} className="animate-spin" /> : <Plus size={18} strokeWidth={3} />}
@@ -452,7 +472,7 @@ export default function App() {
 
                     <div>
                         <p className="px-3 mb-2 text-[11px] font-black text-gray-400 uppercase tracking-widest">Tổng quan</p>
-                        <button onClick={() => handleNavigate('DASHBOARD')} className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${view === 'DASHBOARD' || view === 'DETAIL' ? 'bg-blue-50 text-[#1A5B82] font-bold' : 'text-gray-600 hover:bg-gray-50 font-medium'}`}>
+                        <button onClick={() => handleNavigate('DASHBOARD')} aria-label="Thống kê" title="Thống kê" className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${view === 'DASHBOARD' || view === 'DETAIL' ? 'bg-blue-50 text-[#1A5B82] font-bold' : 'text-gray-600 hover:bg-gray-50 font-medium'}`}>
                             <LayoutDashboard size={20} className={view === 'DASHBOARD' || view === 'DETAIL' ? 'text-[#1A5B82]' : 'text-gray-400'} />
                             <span className="text-[14px]">Thống kê</span>
                         </button>
@@ -461,7 +481,7 @@ export default function App() {
                     {isAdmin && (
                         <div>
                             <p className="px-3 mb-2 text-[11px] font-black text-gray-400 uppercase tracking-widest">Quản lý</p>
-                            <button onClick={() => handleNavigate('USERS')} className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${view === 'USERS' ? 'bg-blue-50 text-[#1A5B82] font-bold' : 'text-gray-600 hover:bg-gray-50 font-medium'}`}>
+                            <button onClick={() => handleNavigate('USERS')} aria-label="Tài khoản" title="Tài khoản" className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${view === 'USERS' ? 'bg-blue-50 text-[#1A5B82] font-bold' : 'text-gray-600 hover:bg-gray-50 font-medium'}`}>
                                 <Users size={20} className={view === 'USERS' ? 'text-[#1A5B82]' : 'text-gray-400'} />
                                 <span className="text-[14px]">Tài khoản</span>
                             </button>
@@ -471,18 +491,18 @@ export default function App() {
                 </div>
 
                 <div className="p-4 border-t border-gray-100 shrink-0">
-                    <button type="button" onClick={() => handleNavigate('SETTINGS')} aria-current={view === 'SETTINGS' ? 'page' : undefined} className={`mb-3 w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${view === 'SETTINGS' ? 'bg-blue-50 text-[#1A5B82] font-bold' : 'text-gray-600 hover:bg-gray-50 font-medium'}`}>
+                    <button type="button" onClick={() => handleNavigate('SETTINGS')} aria-label="Cài đặt" title="Cài đặt" aria-current={view === 'SETTINGS' ? 'page' : undefined} className={`mb-3 w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${view === 'SETTINGS' ? 'bg-blue-50 text-[#1A5B82] font-bold' : 'text-gray-600 hover:bg-gray-50 font-medium'}`}>
                         <Settings size={20} />
                         <span className="text-[14px]">Cài đặt</span>
                     </button>
                     {timeLeftDisplay && (
-                        <div className="mb-4 px-2 flex items-center gap-2 text-[11px] font-bold text-amber-600 bg-amber-50 py-2 rounded-lg justify-center border border-amber-100">
+                        <div title={timeLeftDisplay} className="sidebar-expiry mb-4 px-2 flex items-center gap-2 text-[11px] font-bold text-amber-600 bg-amber-50 py-2 rounded-lg justify-center border border-amber-100">
                             <Clock size={14} /> {timeLeftDisplay}
                         </div>
                     )}
 
                     <div className="flex justify-center">
-                        <button onClick={handleLogout} className="text-red-500 hover:text-white hover:bg-red-500 bg-red-50 p-3 rounded-[14px] transition-colors w-full flex justify-center items-center gap-2 shadow-sm" title="Đăng xuất">
+                        <button onClick={handleLogout} aria-label="Đăng Xuất" className="text-red-500 hover:text-white hover:bg-red-500 bg-red-50 p-3 rounded-[14px] transition-colors w-full flex justify-center items-center gap-2 shadow-sm" title="Đăng xuất">
                             <LogOut size={20} strokeWidth={2.5}/>
                             <span className="font-bold text-[14px]">Đăng Xuất</span>
                         </button>
@@ -495,14 +515,27 @@ export default function App() {
             )}
 
             <div className="app-workspace flex-1 flex flex-col h-screen w-full min-w-0 relative z-10 overflow-hidden">
-                <button
-                    onClick={() => setIsSidebarOpen(true)}
-                    className="md:hidden fixed top-4 left-4 z-20 p-2.5 bg-white/90 backdrop-blur-md rounded-xl shadow-md text-[#1A5B82] border border-gray-200 active:scale-95 transition-all"
-                >
-                    <Menu size={24} aria-label="Mở menu" />
-                </button>
+                <div className="workspace-tools">
+                    <button type="button" ref={menuTrigger} className="workspace-tool mobile-menu-tool"
+                        aria-label={isSidebarOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={isSidebarOpen} aria-controls="app-sidebar"
+                        onClick={() => setIsSidebarOpen(value => !value)}>
+                        <Menu size={20} aria-label="Mở menu" />
+                    </button>
+                    <button type="button" className="workspace-tool desktop-menu-tool" aria-controls="app-sidebar"
+                        aria-label={preferences.sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'} aria-expanded={!preferences.sidebarCollapsed}
+                        title={preferences.sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+                        onClick={() => changeAppearance({ sidebarCollapsed: !preferences.sidebarCollapsed })}>
+                        {preferences.sidebarCollapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
+                    </button>
+                    <button type="button" className="workspace-tool color-mode-tool" aria-pressed={preferences.colorMode === 'dark'}
+                        aria-label={preferences.colorMode === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+                        onClick={() => changeAppearance({ colorMode: preferences.colorMode === 'dark' ? 'light' : 'dark' })}>
+                        {preferences.colorMode === 'dark' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+                        <span>{preferences.colorMode === 'dark' ? 'Tối' : 'Sáng'}</span>
+                    </button>
+                </div>
 
-                <main ref={mainRef} onScroll={event => { scrollPositions.current[scrollKey] = event.currentTarget.scrollTop; }} className="dolphin-main flex-1 w-full overflow-y-auto custom-scrollbar p-3 pt-16 sm:p-6 md:pt-6 pb-24 relative z-10">
+                <main ref={mainRef} onScroll={event => { scrollPositions.current[scrollKey] = event.currentTarget.scrollTop; }} className="dolphin-main flex-1 w-full overflow-y-auto custom-scrollbar p-3 sm:p-6 md:pt-6 pb-24 relative z-10">
                     <Suspense fallback={<div role="status" className="loading-indicator">Đang mở trang…</div>}>
                     <ErrorBoundary>
                         <div className="w-full max-w-[1600px] mx-auto space-y-6">
@@ -522,7 +555,7 @@ export default function App() {
                                 </div>
                             )}
                             {!isLoadingDashboard && !dashboardError && (
-                                <div hidden={view !== 'DASHBOARD'}>
+                                <div className="view-motion" data-active={view === 'DASHBOARD'} hidden={view !== 'DASHBOARD'}>
                                 <DashboardView
                                     globalTongCon={globalTongCon} globalTongNhap={globalTongNhap} globalVonTon={globalVonTon} taxAmount={taxAmount} enrichedSessions={enrichedSessions} fetchDetail={fetchDetail} canEdit={canEdit} canDelete={canDelete} canPay={canPay}
 
@@ -535,6 +568,7 @@ export default function App() {
                             )}
 
                             {view === 'DETAIL' && detailData && (
+                                <div className="view-motion" data-active="true">
                                 <DetailView
                                     detailData={detailData} handleBack={handleBack} handleExport={handleExport} actualStartDate={actualStartDate} actualEndDate={actualEndDate}
                                     detailProfit={detailProfit} detailAutoAdCost={detailAutoAdCost}
@@ -547,14 +581,19 @@ export default function App() {
 
                                     isProcessingEdit={isProcessingEdit} isProcessingDelete={isProcessingDelete}
                                 />
+                                </div>
                             )}
 
                             {view === 'SETTINGS' && (
+                                <div className="view-motion" data-active="true">
                                 <SettingsView key={preferenceKey} settings={preferences} onSave={savePreferences} onBack={() => handleNavigate('DASHBOARD')} />
+                                </div>
                             )}
 
                             {view === 'USERS' && isAdmin && (
+                                <div className="view-motion" data-active="true">
                                 <AdminPanel setView={handleNavigate} authUser={authUser} />
+                                </div>
                             )}
 
 

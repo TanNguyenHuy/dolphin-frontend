@@ -1,0 +1,71 @@
+html[data-color-mode="dark"] {
+  color-scheme: dark;
+  --ui-surface: #162330;
+  --ui-surface-muted: #1b2c3c;
+  --ui-ink: #e4edf6;
+  --ui-muted: #b0c0d1;
+  --ui-line: #35485c;
+  --ui-shadow: 0 6px 22px #00000024;
+  --ui-shadow-raised: 0 12px 28px #00000040;
+}
+html[data-color-mode="dark"] body, html[data-color-mode="dark"] .dolphin-app { background: #0b1520; color: var(--ui-ink); }
+html[data-color-mode="dark"] .dolphin-app .dolphin-background { opacity: 0.3; }
+html[data-color-mode="dark"] :is(.reading-panel, .settings-section, .appearance-preview, .floating-preview, .calendar-sale-preview, .user-card, .session-card, .transaction-card, .bale-card, .skeleton-panel, .settings-actions, .settings-back, .settings-reset, .quick-preview-placeholder, .workspace-badge) { background: var(--ui-surface); color: var(--ui-ink); border-color: var(--ui-line); }
+html[data-color-mode="dark"] .dolphin-app .liquid-glass { background: var(--ui-surface); border-color: var(--ui-line); }
+html[data-color-mode="dark"] [class*="bg-white"], html[data-color-mode="dark"] :is(.bale-delete, .bale-edit, .bale-result, .bale-edit-form button, .important-date-delete) { background-color: var(--ui-surface); border-color: var(--ui-line); }
+html[data-color-mode="dark"] :is([class*="bg-gray-50"], [class*="bg-gray-100"], [class*="bg-gray-200"], [class*="bg-slate-50"], [class*="bg-slate-100"], .calendar-view-switch) { background-color: var(--ui-surface-muted); }
+html[data-color-mode="dark"] :is([class*="from-white"], [class*="from-gray-50"], [class*="to-white"]) { background-image: none; background-color: var(--ui-surface); }
+html[data-color-mode="dark"] :is([class*="from-teal-50"], [class*="from-emerald-50"], [class*="from-blue-50"], [class*="from-indigo-50"]) { background-image: none; background-color: var(--accent-soft); }
+html[data-color-mode="dark"] [class*="from-red-50"] { background-image: none; background-color: #3a202b; }
+html[data-color-mode="dark"] button.text-white[class*="from-[#33A1FD]"] { background-image: none; background-color: var(--accent); }
+html[data-color-mode="dark"] button.text-white[class*="from-[#1DB2A0]"] { background-image: none; background-color: #087f70; }
+html[data-color-mode="dark"] button.text-white[class*="from-[#FF453A]"] { background-image: none; background-color: #b83229; }
+html[data-color-mode="dark"] :is([class*="border-white"], [class*="border-gray-100"], [class*="border-gray-200"], [class*="border-gray-300"], [class*="border-slate-200"]) { border-color: var(--ui-line); }
+html[data-color-mode="dark"] :is([class~="text-[#1D1D1F]"], [class~="text-[#0B3B60]"], .text-gray-700, .text-gray-800, .text-gray-900, .text-slate-700, .text-slate-800, .text-slate-900) { color: var(--ui-ink); }
+html[data-color-mode="dark"] .dolphin-app :is(.text-gray-400, .text-gray-500, .text-gray-600, .text-slate-400, .text-slate-500, .text-slate-600) { color: var(--ui-muted); }
+html[data-color-mode="dark"] :is(.text-gray-400, .text-gray-500, .text-gray-600, .text-slate-400, .text-slate-500, .text-slate-600) { color: var(--ui-muted); }
+html[data-color-mode="dark"] :is(.inventory-summary h2, .inventory-values strong, .setting-field, .settings-heading, .settings-heading p, .preview-title, .preview-store, .preview-metric, .preview-calendar, .calendar-toolbar button, .calendar-view-switch button, .calendar-day, .bale-edit-form input, .bale-edit-form button) { color: var(--ui-ink); }
+html[data-color-mode="dark"] :is(.inventory-values small, .inventory-values em, .dashboard-heading p, .setting-field small, .setting-toggle small, .appearance-preview > p, .preview-metric small, .preview-metric span, .preview-calendar small, .calendar-weekday, .calendar-day small, .agenda-sale small, .calendar-empty) { color: var(--ui-muted); }
+html[data-color-mode="dark"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: var(--ui-surface-muted); color: var(--ui-ink); border-color: var(--ui-line); }
+html[data-color-mode="dark"] :is(input, textarea)::placeholder { color: #91a6bb; opacity: 1; }
+html[data-color-mode="dark"] :is(input, select, textarea):focus { background-color: var(--ui-surface-muted); }
+html[data-color-mode="dark"] :is(.preview-metric, .preview-chart, .preview-calendar, .preview-store) { background: var(--ui-surface-muted); border-color: var(--ui-line); }
+html[data-color-mode="dark"] :is(.theme-option, .calendar-day-detail, .agenda-sale, .bale-capital-values, .bale-sales-summary > div, .bale-card-stock, .bale-result) { border-color: var(--ui-line); }
+html[data-color-mode="dark"] .theme-option.is-selected { border-color: var(--accent); }
+html[data-color-mode="dark"] .bale-card-heading { background: linear-gradient(115deg, var(--accent-soft), var(--ui-surface)); }
+html[data-color-mode="dark"] :is(.bale-card-stock, .bale-sales-summary .bale-expense) { background: var(--ui-surface-muted); }
+html[data-color-mode="dark"] :is(.bale-number, .bale-edit, .bale-net dt, .bale-net dd > strong, .bale-result, .inventory-values svg, .settings-section h2 svg) { color: var(--accent-strong); }
+html[data-color-mode="dark"] .bale-number { background: var(--ui-surface); }
+html[data-color-mode="dark"] :is(.text-teal-500, .text-teal-600, .text-teal-700, .text-emerald-500, .text-emerald-600, .text-green-600, [class~="text-[#1DB2A0]"]) { color: #6ee7c8; }
+html[data-color-mode="dark"] :is(.text-rose-500, .text-rose-600, .text-rose-700, .text-red-500, .text-red-600, .text-red-700, .text-red-800, [class~="text-[#FF453A]"]) { color: #fda4af; }
+html[data-color-mode="dark"] :is(.text-amber-500, .text-amber-600, .text-orange-500, .text-orange-600, .text-orange-700, [class~="text-orange-700/80"], [class~="text-orange-600/70"], .text-yellow-500, [class~="text-[#FFD700]"]) { color: #fcd34d; }
+html[data-color-mode="dark"] [class~="from-[#FFFDE7]"] { background: linear-gradient(135deg, #302a20, #49361c); border-color: #72572e; }
+html[data-color-mode="dark"] :is(.text-indigo-500, .text-indigo-600, .text-indigo-700, .text-purple-700, .text-blue-500, .text-blue-600, .text-blue-700, [class~="text-[#33A1FD]"], [class~="text-[#1A5B82]"]) { color: var(--accent-strong); }
+html[data-color-mode="dark"] :is([class*="bg-teal-50"], [class*="bg-emerald-50"], [class*="bg-blue-50"], [class*="bg-indigo-50"], [class*="bg-purple-50"], [class*="bg-pink-50"]) { background-color: var(--accent-soft); }
+html[data-color-mode="dark"] :is([class*="bg-rose-50"], [class*="bg-red-50"], [class~="bg-[#FFF5F5]"], .bale-net.is-negative) { background: #3a202b; }
+html[data-color-mode="dark"] .bale-net.is-negative :is(dt, dd > strong, .bale-result), html[data-color-mode="dark"] :is(.bale-card .is-negative, .calendar-holiday-name, .agenda-sale .calendar-holiday-name, .calendar-day.is-holiday, .calendar-day.is-holiday small, .important-date-delete, .bale-edit-error) { color: #fda4af; }
+html[data-color-mode="dark"] .bale-net.is-negative .bale-result { border-color: #754052; }
+html[data-color-mode="dark"] :is([class*="bg-orange-50"], [class*="bg-amber-50"], [class*="from-amber-50"]) { background: #302a20; }
+html[data-color-mode="dark"] :is([class~="text-[#3E2723]"], [class~="text-[#4E342E]"], [class~="text-[#78350f]"], [class~="text-[#663C00]"]) { color: #fcd34d; }
+html[data-color-mode="dark"] .calendar-day.has-sales { background: var(--accent-soft); color: var(--accent-strong); }
+html[data-color-mode="dark"] .calendar-day.is-holiday.has-sales { color: #fda4af; }
+html[data-color-mode="dark"] .calendar-day[aria-pressed="true"] { background: var(--accent); color: white; }
+html[data-color-mode="dark"] .calendar-day[aria-pressed="true"] small { color: white; }
+html[data-color-mode="dark"] .calendar-day.is-holiday[aria-pressed="true"] { background: #3a202b; color: #fda4af; }
+html[data-color-mode="dark"] .calendar-day.is-holiday[aria-pressed="true"] small { color: #fda4af; }
+html[data-color-mode="dark"] .calendar-view-switch button[aria-pressed="true"] { background: var(--ui-surface); color: var(--accent-strong); }
+html[data-color-mode="dark"] .dolphin-app button:not(:disabled):hover { border-color: var(--accent); }
+html[data-color-mode="dark"] .recharts-cartesian-axis-tick-value { fill: var(--ui-muted); }
+html[data-color-mode="dark"] .recharts-cartesian-grid-horizontal line { stroke: var(--ui-line); }
+html[data-color-mode="dark"] .recharts-default-tooltip { background-color: var(--ui-surface) !important; border-color: var(--ui-line) !important; color: var(--ui-ink) !important; }
+html[data-color-mode="dark"] .recharts-tooltip-label { color: var(--ui-ink); }
+
+/* Preview follows its draft even before the global mode is saved. */
+.appearance-preview[data-preview-mode="dark"] { --ui-surface: #162330; --ui-surface-muted: #1b2c3c; --ui-ink: #e4edf6; --ui-muted: #b0c0d1; --ui-line: #35485c; background: var(--ui-surface); color: var(--ui-ink); border-color: var(--ui-line); color-scheme: dark; }
+.appearance-preview[data-preview-mode="dark"] :is(.preview-title, .preview-store, .preview-metric, .preview-calendar) { color: var(--ui-ink); }
+.appearance-preview[data-preview-mode="dark"] :is(.preview-store, .preview-metric, .preview-chart, .preview-calendar) { background: var(--ui-surface-muted); border-color: var(--ui-line); }
+.appearance-preview[data-preview-mode="dark"] :is(small, p, .preview-metric span) { color: var(--ui-muted); }
+.appearance-preview[data-preview-mode="light"] { background: #ffffff; color: #172b42; border-color: #d5dfeb; color-scheme: light; }
+.appearance-preview[data-preview-mode="light"] :is(.preview-title, .preview-store, .preview-metric, .preview-calendar) { color: #172b42; }
+.appearance-preview[data-preview-mode="light"] :is(.preview-store, .preview-metric, .preview-chart, .preview-calendar) { background: #f5f8fc; border-color: #d5dfeb; }
+.appearance-preview[data-preview-mode="light"] :is(small, p, .preview-metric span) { color: #52647a; }

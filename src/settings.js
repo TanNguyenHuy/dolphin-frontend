@@ -27,6 +27,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
     storeName: 'Dolphin_97ers',
     contactPhone: '',
     theme: 'ocean',
+    colorMode: 'light',
+    sidebarCollapsed: false,
     showChat: true,
     reduceMotion: false,
     fontFamily: 'system',
@@ -46,14 +48,16 @@ const choice = (value, options, fallback) => options.includes(value) ? value : f
 export function appearanceVariables(settings) {
     const safe = normalizeSettings(settings);
     const theme = THEMES.find(item => item.value === safe.theme);
+    const dark = safe.colorMode === 'dark';
+    const darkAccent = { ocean: '#7dd3fc', mint: '#6ee7c8', lavender: '#c4b5fd', rose: '#fda4af', amber: '#fcd34d', forest: '#bef264', slate: '#b9cceb', neutral: '#d1d9e3' }[safe.theme];
     return {
         '--app-font': FONTS.find(item => item.value === safe.fontFamily).family,
         '--text-scale': String(FONT_SIZES.find(item => item.value === safe.fontSize).scale),
         '--accent': theme.accent,
-        '--accent-soft': theme.soft,
-        '--accent-strong': theme.strong,
-        '--page-from': theme.from,
-        '--page-to': theme.to,
+        '--accent-soft': dark ? `color-mix(in srgb, ${theme.accent} 24%, #162330)` : theme.soft,
+        '--accent-strong': dark ? darkAccent : theme.strong,
+        '--page-from': dark ? '#0b1520' : theme.from,
+        '--page-to': dark ? '#142b39' : theme.to,
         '--day-radius': { circle: '50%', rounded: '12px', square: '4px' }[safe.calendarShape],
     };
 }
@@ -70,6 +74,8 @@ export function normalizeSettings(value) {
             ? source.storeName.trim().slice(0, 60) : DEFAULT_SETTINGS.storeName,
         contactPhone: typeof source.contactPhone === 'string' ? source.contactPhone.trim().slice(0, 30) : '',
         theme: choice(source.theme, THEMES.map(item => item.value), DEFAULT_SETTINGS.theme),
+        colorMode: choice(source.colorMode, ['light', 'dark'], DEFAULT_SETTINGS.colorMode),
+        sidebarCollapsed: typeof source.sidebarCollapsed === 'boolean' ? source.sidebarCollapsed : DEFAULT_SETTINGS.sidebarCollapsed,
         showChat: typeof source.showChat === 'boolean' ? source.showChat : DEFAULT_SETTINGS.showChat,
         reduceMotion: typeof source.reduceMotion === 'boolean' ? source.reduceMotion : DEFAULT_SETTINGS.reduceMotion,
         fontFamily: choice(source.fontFamily, FONTS.map(item => item.value), DEFAULT_SETTINGS.fontFamily),

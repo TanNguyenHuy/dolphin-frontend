@@ -1,0 +1,19 @@
+/* View changes only fade, preserving fixed panels and saved scroll positions. */
+@keyframes view-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes metric-card-appear {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+.view-motion[data-active="true"] { animation: view-appear var(--motion-page) var(--motion-ease); }
+.mini-card-content { display: flex; flex-direction: column; width: 100%; height: 100%; animation: metric-card-appear var(--motion-card) var(--motion-ease) var(--card-stagger, 0ms) backwards; }
+.floating-preview { animation: view-appear var(--motion-fast) var(--motion-ease); }
+.dolphin-app :is(.overview-cards > div, .bale-card, .session-row) { transition: background-color var(--motion-page) var(--motion-ease), color var(--motion-page) var(--motion-ease), transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease); }
+.dolphin-app .mini-chart-trigger:active { opacity: 0.84; }
+
+@media (hover: hover) and (pointer: fine) {
+  .dolphin-app :is(.overview-cards > div, .bale-card, .session-row):hover { transform: translateY(-2px); box-shadow: var(--ui-shadow-raised); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dolphin-app :is(.overview-cards > div, .bale-card, .session-row):hover { transform: none; }
+}
+html[data-dolphin-motion="reduced"] .dolphin-app :is(.overview-cards > div, .bale-card, .session-row):hover { transform: none; }

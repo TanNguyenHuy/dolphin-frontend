@@ -1,0 +1,27 @@
+/* Shell controls sit outside the scrollable page to preserve its position. */
+.workspace-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 56px; padding: 6px clamp(12px, 2vw, 24px); border-bottom: 1px solid var(--ui-line); background: var(--ui-surface); }
+.workspace-tool { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); color: var(--ui-ink); font-size: 13px; font-weight: 700; }
+.workspace-tool:hover { background: var(--accent-soft); color: var(--accent-strong); }
+.color-mode-tool { margin-left: auto; }
+.desktop-menu-tool { display: none; }
+.sidebar-navigation button svg, .dolphin-app > aside > div:last-child svg { flex-shrink: 0; }
+@media (min-width: 768px) {
+  .desktop-menu-tool { display: inline-flex; }
+  .mobile-menu-tool { display: none; }
+  .dolphin-app > aside { transition: width 220ms var(--motion-ease), background-color var(--motion-page) var(--motion-ease), border-color var(--motion-page) var(--motion-ease); }
+  .dolphin-app[data-sidebar-collapsed="true"] > aside { width: 76px; }
+  [data-sidebar-collapsed="true"] .sidebar-brand { padding-inline: 18px; }
+  [data-sidebar-collapsed="true"] .sidebar-brand-text,
+  [data-sidebar-collapsed="true"] .sidebar-navigation p,
+  [data-sidebar-collapsed="true"] > aside button span,
+  [data-sidebar-collapsed="true"] .sidebar-expiry { display: none; }
+  [data-sidebar-collapsed="true"] .sidebar-navigation { padding-inline: 12px; }
+  [data-sidebar-collapsed="true"] > aside button { justify-content: center; padding-inline: 0; }
+  [data-sidebar-collapsed="true"] > aside > div:last-child { padding-inline: 12px; }
+}
+
+.dolphin-app, .workspace-tools, .workspace-tool, .dolphin-app :is(.reading-panel, .settings-section, .liquid-glass, .transaction-card, .bale-card, .bale-result, input, select, textarea) {
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: var(--motion-page);
+  transition-timing-function: var(--motion-ease);
+}

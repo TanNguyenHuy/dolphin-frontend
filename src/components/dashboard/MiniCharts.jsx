@@ -42,7 +42,7 @@ export default function MiniCharts({ sessions }) {
     return (
         <div className="overview-cards grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             {stats.map((stat, idx) => (
-                <QuickPreview key={idx} label={`Top 3 doanh thu/ngày · ${stat.label}`} triggerClassName="mini-chart-trigger" className={`backdrop-blur-xl border border-white/60 rounded-[24px] p-5 shadow-sm flex flex-col ${stat.bg}`} triggerContent={<>
+                <QuickPreview key={idx} label={`Top 3 doanh thu/ngày · ${stat.label}`} triggerClassName="mini-chart-trigger" className={`backdrop-blur-xl border border-white/60 rounded-[24px] p-5 shadow-sm flex flex-col ${stat.bg}`} triggerContent={<div className="mini-card-content" style={{ '--card-stagger': `${idx * 45}ms` }}>
                     <span className="text-[12px] font-bold text-gray-500 mb-1">{stat.label}</span>
                     <span className="text-[18px] font-black text-[#1D1D1F] mb-4">{formatCurrency(stat.value)}đ</span>
                     <div className="h-[40px] w-full mt-auto">
@@ -54,7 +54,7 @@ export default function MiniCharts({ sessions }) {
                             </ComposedChart>
                         </ResponsiveContainer>
                     </div>
-                </>}>
+                </div>}>
                     {stat.rankings.length ? <ol className="preview-rows">{stat.rankings.map((session, index) => (
                         <li key={session.id || session._id || index}>
                             <div><strong>{index + 1}. {getSessionName(session.name, session.actual_start_date || session.start_date, session.actual_end_date || session.end_date)}</strong><small>{session.dayCount} ngày · Tổng {formatCurrency(session.tong_doanh_thu)} đ</small></div>

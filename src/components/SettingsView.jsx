@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useEffect, useState, useId } from 'react';
 import { ArrowLeft, Settings, Store, Palette, MessageCircle, Save, RotateCcw, Type, ChartNoAxesCombined, CalendarDays, PanelsTopLeft, ChevronDown } from 'lucide-react';
 import { getTodayString } from '../utils';
 import { validCalendarDate } from '../lib/calendarEvents';
@@ -21,7 +21,7 @@ function Preview({ draft }) {
     const [expanded, setExpanded] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches);
     const theme = THEMES.find(item => item.value === draft.theme);
     const curve = draft.chartCurve === 'step' ? 'M5 65 H25 V45 H50 V55 H75 V20 H100 V30 H125 V10' : draft.chartCurve === 'linear' ? 'M5 65 L25 45 L50 55 L75 20 L100 30 L125 10' : 'M5 65 Q20 35 35 45 T65 35 T95 25 T125 10';
-    return <aside className="appearance-preview" aria-label="Xem trước giao diện" style={appearanceVariables(draft)}>
+    return <aside className="appearance-preview" data-preview-mode={draft.colorMode} aria-label="Xem trước giao diện" style={appearanceVariables(draft)}>
         <button type="button" className="preview-title" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}><span className="preview-dot" />Xem trước<ChevronDown size={16} /></button>
         {expanded && <><div className={`preview-canvas preview-layout-${draft.layout} preview-density-${draft.density}`}>
             <div className="preview-store">{draft.storeName || 'Dolphin'}</div>
@@ -39,6 +39,9 @@ function Preview({ draft }) {
 export default function SettingsView({ settings, onSave, onBack }) {
     const [draft, setDraft] = useState({ ...settings });
     const [feedback, setFeedback] = useState(null);
+    useEffect(() => {
+        setDraft(previous => ({ ...previous, colorMode: settings.colorMode, sidebarCollapsed: settings.sidebarCollapsed }));
+    }, [settings.colorMode, settings.sidebarCollapsed]);
     const dirty = JSON.stringify(draft) !== JSON.stringify(settings);
     const update = (field, value) => { setDraft(previous => ({ ...previous, [field]: value })); setFeedback(null); };
     const save = event => {
@@ -66,6 +69,7 @@ export default function SettingsView({ settings, onSave, onBack }) {
                         <div className="settings-field-grid"><Select label="Phông chữ" value={draft.fontFamily} options={FONTS} onChange={value => update('fontFamily', value)} description="Dùng phông có sẵn trên thiết bị, hỗ trợ tiếng Việt." /><Select label="Cỡ chữ" value={draft.fontSize} options={FONT_SIZES} onChange={value => update('fontSize', value)} description="Áp dụng cho nội dung, biểu mẫu và số liệu." /></div>
                     </Section>
                     <Section id="settings-colors" icon={Palette} title="Màu giao diện">
+                        <div className="settings-field-grid mb-4"><Select label="Chế độ giao diện" value={draft.colorMode} options={options([['light', 'Sáng'], ['dark', 'Tối']])} onChange={value => update('colorMode', value)} /></div>
                         <fieldset><legend className="sr-only">Chọn bảng màu</legend><div className="theme-options">{THEMES.map(theme => <label key={theme.value} className={`theme-option ${draft.theme === theme.value ? 'is-selected' : ''}`}><span className="theme-swatch" style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}><i style={{ background: theme.accent }} /></span><span><input type="radio" name="theme" value={theme.value} checked={draft.theme === theme.value} onChange={() => update('theme', theme.value)} />{theme.name}</span></label>)}</div></fieldset>
                     </Section>
                     <Section id="settings-charts" icon={ChartNoAxesCombined} title="Biểu đồ">
