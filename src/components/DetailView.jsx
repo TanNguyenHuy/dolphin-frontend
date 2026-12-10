@@ -16,8 +16,8 @@ export default function DetailView({
 
             {/* Background accents */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none z-[-1]">
-                <div className="absolute top-[-5%] left-[-5%] w-[500px] h-[500px] bg-purple-300/15 rounded-full blur-[120px] animate-pulse" style={{ animationDuration: '8s' }}></div>
-                <div className="absolute bottom-[20%] right-[-5%] w-[600px] h-[600px] bg-blue-300/10 rounded-full blur-[100px] animate-pulse" style={{ animationDuration: '12s', animationDirection: 'reverse' }}></div>
+                <div className="absolute top-[-5%] left-[-5%] w-[500px] h-[500px] bg-purple-300/15 rounded-full blur-[120px]"></div>
+                <div className="absolute bottom-[20%] right-[-5%] w-[600px] h-[600px] bg-blue-300/10 rounded-full blur-[100px]"></div>
             </div>
 
             <div className="space-y-8 md:space-y-10">

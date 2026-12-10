@@ -8,7 +8,7 @@
 @media (min-width: 768px) {
   .desktop-menu-tool { display: inline-flex; }
   .mobile-menu-tool { display: none; }
-  .dolphin-app > aside { transition: width 220ms var(--motion-ease), background-color var(--motion-page) var(--motion-ease), border-color var(--motion-page) var(--motion-ease); }
+  .dolphin-app > aside { transition: background-color var(--motion-page) var(--motion-ease), border-color var(--motion-page) var(--motion-ease); }
   .dolphin-app[data-sidebar-collapsed="true"] > aside { width: 76px; }
   [data-sidebar-collapsed="true"] .sidebar-brand { padding-inline: 18px; }
   [data-sidebar-collapsed="true"] .sidebar-brand-text,

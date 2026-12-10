@@ -1,0 +1,29 @@
+/* Animate snapshots, so charts resize once while the shell moves. */
+.dolphin-main { view-transition-name: page-content; }
+#app-sidebar { view-transition-name: sidebar; }
+.workspace-tools { view-transition-name: toolbar; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: 300ms; animation-timing-function: ease-out; }
+/* The native snapshot owns the transition; live content must be ready at capture. */
+html[data-ui-transition] .dolphin-app *,
+html[data-ui-transition] .dolphin-app *::before,
+html[data-ui-transition] .dolphin-app *::after { animation: none !important; transition: none !important; }
+html[data-ui-transition] .scroll-reveal { opacity: 1 !important; transform: none !important; }
+@keyframes snapshot-leave { to { opacity: 0; transform: translateY(-5px); } }
+@keyframes snapshot-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+html[data-ui-transition="page"]::view-transition-old(page-content) { animation: snapshot-leave 160ms ease-out both; }
+html[data-ui-transition="page"]::view-transition-new(page-content) { animation: snapshot-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+html[data-ui-transition="sidebar"]::view-transition-old(sidebar) { animation-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+html[data-dolphin-motion="reduced"]::view-transition-group(*),
+html[data-dolphin-motion="reduced"]::view-transition-old(*),
+html[data-dolphin-motion="reduced"]::view-transition-new(*) { animation: none !important; }
+
+/* Captured views must not restart their entrance after the snapshot is removed. */
+html[data-native-motion] .view-motion,
+html[data-native-motion] .mini-card-content,
+html[data-native-motion] .bale-card { animation: none; }
+html[data-native-motion] .scroll-reveal { opacity: 1; transform: none; transition: none; }

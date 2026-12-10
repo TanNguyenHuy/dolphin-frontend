@@ -40,8 +40,9 @@ button:disabled { cursor: not-allowed; }
 .animate-scale-up { animation: scale-up 220ms var(--motion-ease); }
 .animate-pulse-slow { animation: pulse-soft 5s ease-in-out infinite; }
 
-.scroll-reveal { opacity: 1; }
-.scroll-reveal[data-reveal="visible"] { animation: page-in var(--motion-page) var(--motion-ease) var(--reveal-delay, 0ms) backwards; }
+.scroll-reveal { opacity: 1; transform: none; transition: opacity var(--motion-page) var(--motion-ease), transform var(--motion-page) var(--motion-ease); }
+.scroll-reveal[data-reveal="pending"] { opacity: 0; transform: translateY(6px); }
+.scroll-reveal[data-reveal="visible"] { transition-delay: var(--reveal-delay, 0ms); }
 .session-row { container-type: inline-size; }
 .session-card { flex-direction: column; align-items: stretch; }
 .session-card-metrics { flex-wrap: wrap; padding-left: 0; }

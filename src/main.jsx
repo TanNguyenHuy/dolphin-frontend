@@ -7,6 +7,7 @@ import './interface.css'
 import './color-mode.css'
 import './shell.css'
 import './motion-polish.css'
+import './view-transitions.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

@@ -13,6 +13,7 @@ import { settingsKey, readSettings, writeSettings, appearanceVariables } from '.
 import useToast from './hooks/useToast';
 import { readAuthUser, readStoredText, writeStoredText } from './lib/browserStorage';
 import { buildSessionSummary } from './lib/sessionSummary';
+import useViewTransition from './components/motion/useViewTransition';
 import MotionProvider from './components/motion/MotionProvider';
 import { AppearanceContext } from './components/appearance/AppearanceContext';
 
@@ -27,9 +28,11 @@ import { API_URL, AD_COST_PER_SALE, parseInput, formatDateDisplay, getSessionNam
 import { calculateGlobalStats, calculateDetailStats } from './logic';
 
 
-const AdminPanel = lazy(() => import('./components/AdminPanel'));
+const loadAdminPanel = () => import('./components/AdminPanel');
+const AdminPanel = lazy(loadAdminPanel);
 const DashboardView = lazy(() => import('./components/DashboardView'));
-const DetailView = lazy(() => import('./components/DetailView'));
+const loadDetailView = () => import('./components/DetailView');
+const DetailView = lazy(loadDetailView);
 
 class ErrorBoundary extends React.Component {
     constructor(props) { super(props); this.state = { hasError: false, error: null, errorInfo: null }; }
@@ -58,9 +61,13 @@ export default function App() {
     const preferenceKey = settingsKey(authUser);
     const [savedPreferences, setSavedPreferences] = useState({});
     const preferences = useMemo(() => savedPreferences[preferenceKey] || readSettings(preferenceKey), [preferenceKey, savedPreferences]);
+    const transitionView = useViewTransition(preferences.reduceMotion);
     const savePreferences = (draft) => {
         const saved = writeSettings(preferenceKey, draft);
-        setSavedPreferences(previous => ({ ...previous, [preferenceKey]: saved }));
+        const update = () => setSavedPreferences(previous => ({ ...previous, [preferenceKey]: saved }));
+        if (saved.colorMode !== preferences.colorMode) transitionView(update, 'theme');
+        else if (saved.sidebarCollapsed !== preferences.sidebarCollapsed) transitionView(update, 'sidebar');
+        else update();
         return saved;
     };
     useLayoutEffect(() => {
@@ -146,15 +153,21 @@ export default function App() {
         return () => window.removeEventListener('keydown', closeMenu);
     }, [isSidebarOpen]);
 
-    const handleNavigate = (newView) => {
-        detailRequest.current++;
+    const handleNavigate = async newView => {
+        const request = ++detailRequest.current;
         setIsLoadingDetail(false);
-        if (view !== newView) {
+        if (view === newView) { setIsSidebarOpen(false); return; }
+        try {
+            if (newView === 'USERS') await loadAdminPanel();
+            if (request !== detailRequest.current) return;
             scrollPositions.current[scrollKey] = mainRef.current?.scrollTop || 0;
-            window.history.pushState({ view: newView }, '');
-            setView(newView);
-        }
-        setIsSidebarOpen(false);
+            await transitionView(() => {
+                if (request !== detailRequest.current) return;
+                window.history.pushState({ view: newView }, '');
+                setView(newView);
+                setIsSidebarOpen(false);
+            });
+        } catch { showToast('Không mở được trang. Vui lòng thử lại.', 'error'); }
     };
 
     useEffect(() => {
@@ -215,19 +228,24 @@ export default function App() {
             const [detail, bales] = await Promise.all([
                 axios.get(`${API_URL}/data/${id}`),
                 axios.get(`${API_URL}/bales/${id}`),
+                loadDetailView(),
             ]);
             if (!detail.data || typeof detail.data !== 'object' || Array.isArray(detail.data)) throw new Error('Invalid detail response');
             if (request !== detailRequest.current) return;
-            setDetailData({ ...detail.data, daily: Array.isArray(detail.data.daily) ? detail.data.daily : [] });
-            setImportedBales(Array.isArray(bales.data) ? bales.data : []);
-            if (navigate) scrollPositions.current[scrollKey] = mainRef.current?.scrollTop || 0;
-            setCurrentId(id);
-            if (navigate) {
-                setNewItem(previous => ({ ...previous, ngay_ban: getTodayString() }));
-                window.history.pushState({ view: 'DETAIL', id }, '');
-            }
-            setView('DETAIL');
-            setIsSidebarOpen(false);
+            scrollPositions.current[scrollKey] = mainRef.current?.scrollTop || 0;
+            await transitionView(() => {
+                if (request !== detailRequest.current) return;
+                setDetailData({ ...detail.data, daily: Array.isArray(detail.data.daily) ? detail.data.daily : [] });
+                setImportedBales(Array.isArray(bales.data) ? bales.data : []);
+                setCurrentId(id);
+                if (navigate) {
+                    setNewItem(previous => ({ ...previous, ngay_ban: getTodayString() }));
+                    window.history.pushState({ view: 'DETAIL', id }, '');
+                }
+                setView('DETAIL');
+                setIsSidebarOpen(false);
+                setIsLoadingDetail(false);
+            });
         } catch {
             if (request === detailRequest.current) {
                 showToast('Không tải được chi tiết. Vui lòng thử lại.', 'error');
@@ -236,7 +254,7 @@ export default function App() {
         } finally {
             if (request === detailRequest.current) setIsLoadingDetail(false);
         }
-    }, [canViewDetail, showToast, scrollKey]);
+    }, [canViewDetail, showToast, scrollKey, transitionView]);
 
     useEffect(() => {
         if (authUser) fetchDashboard();
@@ -255,12 +273,12 @@ export default function App() {
             if (destination === 'DETAIL' && event.state?.id) {
                 fetchDetail(event.state.id, { navigate: false });
             } else {
-                setView(destination);
+                transitionView(() => setView(destination));
             }
         };
         window.addEventListener('popstate', handlePopState);
         return () => window.removeEventListener('popstate', handlePopState);
-    }, [fetchDetail, scrollKey]);
+    }, [fetchDetail, scrollKey, transitionView]);
 
 
     const handleStartEditSession = useCallback((e, session) => {
@@ -440,7 +458,7 @@ export default function App() {
             <BlockModal blockModal={blockModal} />
 
             <div className="dolphin-background fixed inset-0 z-0 bg-gradient-to-b from-[#e0f2fe] to-[#87CEEB] pointer-events-none overflow-hidden opacity-40">
-                <div className="absolute w-[200vw] h-[200vw] sm:w-[150vw] sm:h-[150vw] bg-white/20 rounded-[43%] animate-[spin_45s_linear_infinite] -bottom-[180vw] sm:-bottom-[130vw] left-1/2 -translate-x-1/2"></div>
+                <div className="absolute w-[200vw] h-[200vw] sm:w-[150vw] sm:h-[150vw] bg-white/20 rounded-[43%] -bottom-[180vw] sm:-bottom-[130vw] left-1/2 -translate-x-1/2"></div>
             </div>
 
             <aside id="app-sidebar" aria-label="Điều hướng chính" className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-[10px_0_30px_rgba(0,0,0,0.03)] transform transition-transform duration-300 ease-in-out md:translate-x-0 flex flex-col ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:static md:flex-shrink-0`}>
